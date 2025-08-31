@@ -1,0 +1,1556 @@
+{
+  "name": "Inventory_Management_&_Reporting_Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "110WxfIizI_TCTG4z7JCt4_5TXxwN3Ax7g3tXDBXqGmE",
+          "mode": "list",
+          "cachedResultName": "n8n_testrun",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/110WxfIizI_TCTG4z7JCt4_5TXxwN3Ax7g3tXDBXqGmE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2075663665,
+          "mode": "list",
+          "cachedResultName": "order_sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/110WxfIizI_TCTG4z7JCt4_5TXxwN3Ax7g3tXDBXqGmE/edit#gid=2075663665"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        256
+      ],
+      "id": "2723f5b8-015d-44e3-ab88-1622e6dc30c2",
+      "name": "Google Sheets Trigger",
+      "executeOnce": false,
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "UYOHL32rS7F2vkHf",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "110WxfIizI_TCTG4z7JCt4_5TXxwN3Ax7g3tXDBXqGmE",
+          "mode": "list",
+          "cachedResultName": "n8n_testrun",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/110WxfIizI_TCTG4z7JCt4_5TXxwN3Ax7g3tXDBXqGmE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "inventory_sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/110WxfIizI_TCTG4z7JCt4_5TXxwN3Ax7g3tXDBXqGmE/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "id",
+              "lookupValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": false
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        112
+      ],
+      "id": "8d0c136d-60ba-4a92-9e83-5ef3d2fda684",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SX4qKhksS03qOau9",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        672,
+        192
+      ],
+      "id": "9da2eb5c-d7c3-41c6-9fe7-68a52de7273d",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "24edb91d-1d34-4a72-a61d-3d0c89f6f76d",
+              "name": "id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "c5fb5c7d-3113-4e3f-aa43-52fa67fc72cc",
+              "name": "quantity2",
+              "value": "={{ $json.quantity }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        112
+      ],
+      "id": "c4aeb835-2a12-4b94-a57b-092ea741bd1f",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nreturn items.map(item => {\n  const id = item.json.id;\n  const q1 = Number(item.json.quantity || 0);\n  const q2 = Number(item.json.quantity2 || 0);\n\n  const newQuantity = q2 - q1;\n\n  return {\n    json: {\n      id,\n      quantity: newQuantity\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        192
+      ],
+      "id": "c51f611f-b8b5-4ed1-bd67-31fad2e3c62a",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "110WxfIizI_TCTG4z7JCt4_5TXxwN3Ax7g3tXDBXqGmE",
+          "mode": "list",
+          "cachedResultName": "n8n_testrun",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/110WxfIizI_TCTG4z7JCt4_5TXxwN3Ax7g3tXDBXqGmE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "inventory_sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/110WxfIizI_TCTG4z7JCt4_5TXxwN3Ax7g3tXDBXqGmE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}",
+            "quantity": "={{ $json.quantity }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "brand",
+              "displayName": "brand",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "model",
+              "displayName": "model",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "quantity",
+              "displayName": "quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "min_quantity",
+              "displayName": "min_quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "auto_order",
+              "displayName": "auto_order",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1120,
+        192
+      ],
+      "id": "9ccdb811-2d14-4b77-b9fc-f00a26953cfd",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SX4qKhksS03qOau9",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "110WxfIizI_TCTG4z7JCt4_5TXxwN3Ax7g3tXDBXqGmE",
+          "mode": "list",
+          "cachedResultName": "n8n_testrun",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/110WxfIizI_TCTG4z7JCt4_5TXxwN3Ax7g3tXDBXqGmE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "inventory_sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/110WxfIizI_TCTG4z7JCt4_5TXxwN3Ax7g3tXDBXqGmE/edit#gid=0"
+        },
+        "event": "rowUpdate",
+        "options": {
+          "columnsToWatch": [
+            "quantity"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        864
+      ],
+      "id": "3e2192f6-b02a-40ac-bf2e-2f025bf405e0",
+      "name": "Google Sheets Trigger1",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "UYOHL32rS7F2vkHf",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4a5d6580-2617-441a-b7d3-d82a7c3fab0f",
+              "leftValue": "={{ $json.quantity }}",
+              "rightValue": "={{ $json.min_quantity }}",
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            },
+            {
+              "id": "b977d4f7-e17c-429c-aeda-fb9349adb97b",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "completed",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        864
+      ],
+      "id": "89ca1c13-7107-49df-a451-198b12a988f3",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        864
+      ],
+      "id": "1296758c-ddc0-4a55-8b6c-5523e6e3f0d6",
+      "name": "Wait",
+      "webhookId": "cbcbae54-0b4d-4022-bc26-2801e7783d97"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "01faa835-fb7b-447b-9c49-54ae2250b599",
+              "leftValue": "={{ $json.auto_order }}",
+              "rightValue": "yes",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        864
+      ],
+      "id": "46db0a4a-5cf2-43f0-9a36-fba1f2904363",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "sendTo": "maazanwer64@gmail.com",
+        "subject": "Low stock (TateQuirky)",
+        "message": "=Hi, How are you we are low on stock on the following product id:  {{ $json.id }}, Product Name: {{ $json.title }}, having model No. {{ $json.model }},\nkindly contact us for further details!",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1792,
+        624
+      ],
+      "id": "ac07fef0-aa61-424d-905c-19bfb06ebb7c",
+      "name": "Send a message",
+      "webhookId": "be6deff8-bf50-4b76-82a4-f7257b9a8e0b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5Ded5Fw0KuqZ3NIL",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "maazanwer64@gmail.com",
+        "subject": "=Approval for low Stock of  {{ $json.title }}",
+        "message": "=Hi Team,\nWe are low on the product, Product Id: {{ $json.id }}, Product Name: {{ $json.title }} with current quatiity: {{ $json.quantity }}, if you wish should we send a order mail to our supplier?",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1120,
+        1088
+      ],
+      "id": "4035ef54-ea4b-4920-898e-e5fe9746d835",
+      "name": "Send message and wait for response",
+      "webhookId": "7e66e7c4-b2be-437c-aba4-cc403b1ea5bd",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5Ded5Fw0KuqZ3NIL",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "58546c0e-a73e-4078-a7ed-ac67ab6bb51e",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        960
+      ],
+      "id": "1acd4202-25f1-44bc-90e3-de03ec009ac4",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1344,
+        960
+      ],
+      "id": "63f3a885-e418-4521-a3bd-8f82103e2182",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b74e12bc-351c-4ccb-810f-5f40fe492da3",
+              "name": "id",
+              "value": "={{ $json.id }}",
+              "type": "number"
+            },
+            {
+              "id": "f5263a0b-2809-4071-8137-b90cbfb69b11",
+              "name": "status",
+              "value": "={{ $json.status }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        896,
+        656
+      ],
+      "id": "d13e9697-deb4-41af-b3e5-b56acb5c31f8",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "110WxfIizI_TCTG4z7JCt4_5TXxwN3Ax7g3tXDBXqGmE",
+          "mode": "list",
+          "cachedResultName": "n8n_testrun",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/110WxfIizI_TCTG4z7JCt4_5TXxwN3Ax7g3tXDBXqGmE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "inventory_sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/110WxfIizI_TCTG4z7JCt4_5TXxwN3Ax7g3tXDBXqGmE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}",
+            "status": "={{ $json.data.approved }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "brand",
+              "displayName": "brand",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "model",
+              "displayName": "model",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "quantity",
+              "displayName": "quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "min_quantity",
+              "displayName": "min_quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "auto_order",
+              "displayName": "auto_order",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2240,
+        1008
+      ],
+      "id": "5649294c-e22d-4b90-a145-3fd23c24dc03",
+      "name": "Update row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SX4qKhksS03qOau9",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "36630c5b-24a2-42c4-80e7-7d8575dfcc21",
+              "name": "data.approved",
+              "value": "=rejected",
+              "type": "string"
+            },
+            {
+              "id": "045c949f-1c7c-456f-bfdc-25949340b8af",
+              "name": "id",
+              "value": "={{ $json.id }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2016,
+        1104
+      ],
+      "id": "c35b9899-8d76-4c45-a080-edc331141920",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "110WxfIizI_TCTG4z7JCt4_5TXxwN3Ax7g3tXDBXqGmE",
+          "mode": "list",
+          "cachedResultName": "n8n_testrun",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/110WxfIizI_TCTG4z7JCt4_5TXxwN3Ax7g3tXDBXqGmE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "inventory_sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/110WxfIizI_TCTG4z7JCt4_5TXxwN3Ax7g3tXDBXqGmE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}",
+            "status": "={{ $json.status }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "brand",
+              "displayName": "brand",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "model",
+              "displayName": "model",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "quantity",
+              "displayName": "quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "min_quantity",
+              "displayName": "min_quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "auto_order",
+              "displayName": "auto_order",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1120,
+        720
+      ],
+      "id": "e42f6ac4-b18c-439d-bc45-fff089fcb773",
+      "name": "Update row in sheet2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SX4qKhksS03qOau9",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "776017618925825",
+        "recipientPhoneNumber": "923232513825",
+        "textBody": "=HI, you got an order for Product......Product ID: {{\n$json.id\n}}, Product Title: {{ $json.title }},Quantity: {{ $json.quantity }},with the price being: {{ $json.price }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        448,
+        400
+      ],
+      "id": "6f670abd-b01d-4b37-a558-1110a706a772",
+      "name": "Send message",
+      "webhookId": "963aebdd-8c15-46e5-82cd-de03e07de528",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "qf0P6qmZ2eGLouLX",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "110WxfIizI_TCTG4z7JCt4_5TXxwN3Ax7g3tXDBXqGmE",
+          "mode": "list",
+          "cachedResultName": "n8n_testrun",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/110WxfIizI_TCTG4z7JCt4_5TXxwN3Ax7g3tXDBXqGmE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 648071300,
+          "mode": "list",
+          "cachedResultName": "sale_sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/110WxfIizI_TCTG4z7JCt4_5TXxwN3Ax7g3tXDBXqGmE/edit#gid=648071300"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}",
+            "price": "={{ $json.price }}",
+            "title": "={{ $json.title }}",
+            "brand": "={{ $json.brand }}",
+            "model": "={{ $json.model }}",
+            "quantity": "={{ $json.quantity }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "brand",
+              "displayName": "brand",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "model",
+              "displayName": "model",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "quantity",
+              "displayName": "quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "min_quantity",
+              "displayName": "min_quantity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "auto_order",
+              "displayName": "auto_order",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        400
+      ],
+      "id": "8f820b48-b4ba-485a-a59b-a2a67e17daad",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SX4qKhksS03qOau9",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "99c3ccaa-a903-488b-b70b-5fba77913d93",
+              "name": "id",
+              "value": "={{ $json.id }}",
+              "type": "number"
+            },
+            {
+              "id": "83c145e0-cb6a-4815-837c-d68ff07f24f3",
+              "name": "status",
+              "value": "=pending_approval",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        896,
+        1040
+      ],
+      "id": "273d1d57-5cd0-49e7-88cc-4bca50a18fda",
+      "name": "Edit Fields3"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.data.approved }}",
+                    "rightValue": "true",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "id": "fe0b5217-1a70-474a-9162-8ae4f17e8b0a"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "=completed"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "3ac99453-9251-4dee-b169-53f311c60f1b",
+                    "leftValue": "={{ $json.data.approved }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "false",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "rejected_approval"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1792,
+        1008
+      ],
+      "id": "bfc2502a-470b-4f38-9869-1735b7e56070",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e54feafa-fe5d-46d3-ad11-69f0097f5aef",
+              "name": "id",
+              "value": "={{ $json.id }}",
+              "type": "number"
+            },
+            {
+              "id": "f7985872-0803-47cd-98c4-cc9f656522b7",
+              "name": "data.approved",
+              "value": "=completed",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2016,
+        912
+      ],
+      "id": "7aed6964-aafc-4b22-ac2a-f4b810bd6a3e",
+      "name": "Edit Fields4"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        1328
+      ],
+      "id": "43990078-50cd-442c-8bb4-84bdd8b0eaa8",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "110WxfIizI_TCTG4z7JCt4_5TXxwN3Ax7g3tXDBXqGmE",
+          "mode": "list",
+          "cachedResultName": "n8n_testrun",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/110WxfIizI_TCTG4z7JCt4_5TXxwN3Ax7g3tXDBXqGmE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 648071300,
+          "mode": "list",
+          "cachedResultName": "sale_sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/110WxfIizI_TCTG4z7JCt4_5TXxwN3Ax7g3tXDBXqGmE/edit#gid=648071300"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        1328
+      ],
+      "id": "00cd2a65-d182-472e-a307-9f55f0e3a201",
+      "name": "Get row(s) in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SX4qKhksS03qOau9",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\n// Input: items from Google Sheets (sales rows)\n// Each item has: id, title, price, brand, model, quantity\n\nconst rows = items.map(i => i.json);\n\n// Convert strings to numbers where needed\nrows.forEach(r => {\n  r.price = Number(r.price);\n  r.quantity = Number(r.quantity);\n});\n\n// Total sales (count of rows)\nconst totalOrders = rows.length;\n\n// Total revenue\nconst totalRevenue = rows.reduce((sum, r) => sum + r.price * r.quantity, 0);\n\n// Average price\nconst avgPrice = totalRevenue / totalOrders;\n\n// Top brand by revenue\nconst brandRevenue = {};\nrows.forEach(r => {\n  brandRevenue[r.brand] = (brandRevenue[r.brand] || 0) + r.price * r.quantity;\n});\nconst topBrand = Object.entries(brandRevenue).sort((a,b) => b[1]-a[1])[0];\n\n// Top product by quantity\nconst productQty = {};\nrows.forEach(r => {\n  productQty[r.title] = (productQty[r.title] || 0) + r.quantity;\n});\nconst topProduct = Object.entries(productQty).sort((a,b) => b[1]-a[1])[0];\n\nreturn [\n  {\n    json: {\n      weekStart: new Date().toISOString().slice(0,10),\n      totalOrders,\n      totalRevenue,\n      avgPrice: avgPrice.toFixed(2),\n      topBrand: topBrand ? { name: topBrand[0], revenue: topBrand[1] } : null,\n      topProduct: topProduct ? { name: topProduct[0], qty: topProduct[1] } : null\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        1328
+      ],
+      "id": "2d83b5e1-24d4-42f0-bd49-a723553612db",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "sendTo": "maazanwer64@gmail.com",
+        "subject": "Weekly Statistics",
+        "emailType": "text",
+        "message": "=Hi, These are our weekly stats from our shop!!..... Time: {{ $json.weekStart }}, Total Orders:{{ $json.totalOrders }}, Total Sales: {{ $json.totalRevenue }}, Average Sale: {{ $json.avgPrice }}, Our Top Selling brands are: {{ $json.topBrand.name }} with its respective sale: {{ $json.topBrand.revenue }}, Top Selling Product: {{ $json.topProduct.name }} with quantity being sold: {{ $json.topProduct.qty }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        672,
+        1328
+      ],
+      "id": "c2bc861f-3ee7-4693-9290-ccb90c26b404",
+      "name": "Send a message1",
+      "webhookId": "2a84a51d-bf47-413f-82e9-37600f509911",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5Ded5Fw0KuqZ3NIL",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        []
+      ]
+    },
+    "Google Sheets Trigger1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message and wait for response": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Update row in sheet2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields3": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send message and wait for response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields4",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields4": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d0e53948-b44b-41bd-abf9-a4d1f6963f16",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4b84eba4e51f25b5e19e312b68454fc69c82ae09f2c3683de44e3180106e8f77"
+  },
+  "id": "8hnnj0u1DcRWjxM9",
+  "tags": []
+}
