@@ -1,0 +1,820 @@
+{
+  "name": "My workflow 5",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "54dbf9ce-4f43-4edf-b026-fe86ee194063",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "appaRPATTudZfyd3o",
+          "mode": "list",
+          "cachedResultName": "Imported Base",
+          "cachedResultUrl": "https://airtable.com/appaRPATTudZfyd3o"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblZjLxZsrHH5ZomI",
+          "mode": "list",
+          "cachedResultName": "Imported table",
+          "cachedResultUrl": "https://airtable.com/appaRPATTudZfyd3o/tblZjLxZsrHH5ZomI"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "437b092a-16d1-4a61-98a3-21d2e6478c9b",
+      "name": "Search records",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "WEQ1QXkQpj1gbVxP",
+          "name": "Airtable Personal Access Token account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cb7508f9-e0dd-4500-8580-dc6e48035fb5",
+              "leftValue": "={{$json.Status.toLowerCase()}}",
+              "rightValue": "to do",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "508e275a-6f37-41c6-8509-4637f530295f",
+              "leftValue": "={{ $json.Priority.toLowerCase() }}",
+              "rightValue": "high",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        -240
+      ],
+      "id": "257c7eff-95cf-4ceb-9020-9f8376e43160",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "maaz@example.com",
+        "subject": "Team Reminder",
+        "message": "={{ $json.html }}",
+        "options": {
+          "ccList": "maazanwer64@gmail.com"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        896,
+        -240
+      ],
+      "id": "69fa91af-e339-42fd-89f3-3f5758bc8f38",
+      "name": "Send a message",
+      "webhookId": "d8f1e6d7-0d20-4b42-a431-f4696876994d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5Ded5Fw0KuqZ3NIL",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      html: `\n        <h3>Task Report</h3>\n        <table border=\"1\" cellpadding=\"6\" cellspacing=\"0\" style=\"border-collapse: collapse; font-family: Arial; font-size: 14px; width: 100%;\">\n          <tr style=\"background-color:#f2f2f2; text-align:left;\">\n            <th>Employee Name</th>\n            <th>Task Description</th>\n          </tr>\n          ${items.map(i => `\n            <tr>\n              <td>${i.json[\"Employee Name\"]}</td>\n              <td>${i.json[\"Task Description\"]}</td>\n            </tr>\n          `).join('')}\n        </table>\n      `\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        -240
+      ],
+      "id": "1aba6676-edb7-4ec0-b131-8956c7265360",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1d8bcd5a-4447-41db-852e-15fe00feaf48",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "c80658cb-82f9-4867-9350-f465b3c1d0c1",
+              "leftValue": "={{ $json.createdTime }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "e210d88e-a9ad-4796-8b15-b2bc9becab4a",
+              "leftValue": "={{ $json[\"Task ID\"] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "eff428e5-1d9f-4b88-8126-5f0e7ebb46e1",
+              "leftValue": "={{ $json[\"Employee Name\"] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "2ed73363-013e-4807-9484-e9ae6f8873c0",
+              "leftValue": "={{ $json[\"Task Description\"] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "3ef240ce-db4b-4589-bbf2-dc5d36277dd3",
+              "leftValue": "={{ $json.Deadline }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "a6c22886-de22-45de-b1de-2fab02206ae0",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "cdb65b61-6999-417a-add7-c1ad3c172565",
+              "leftValue": "={{ $json.Priority }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        168
+      ],
+      "id": "3dc4e557-8644-4de5-981f-b2a3ac041c8f",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "Error in table",
+        "emailType": "text",
+        "message": "There seems to be an error in your table,kindly look it up",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        672,
+        -48
+      ],
+      "id": "f6c984da-98d5-4a2c-afe1-7414525fa47f",
+      "name": "Send a message1",
+      "webhookId": "e71f43d7-6737-4810-87b0-5e37b1394a2c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5Ded5Fw0KuqZ3NIL",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dateTime",
+      "typeVersion": 2,
+      "position": [
+        672,
+        240
+      ],
+      "id": "9920a157-e3bb-412d-a757-d624831c5165",
+      "name": "Date & Time"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0fdf2f33-e677-4134-b30e-ba56e78c7314",
+              "leftValue": "={{ $json.Deadline }}",
+              "rightValue": "={{ $json.currentDate }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "beforeOrEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        168
+      ],
+      "id": "e5b38ecf-b221-4e64-82e2-4dc78672fd37",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        896,
+        168
+      ],
+      "id": "3ac5cc6a-8a78-495e-b2c4-3f29972f9ce3",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "Your task has reached deadline",
+        "emailType": "text",
+        "message": "yes your task has reached the dead line,kindly process it accordingly.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1344,
+        168
+      ],
+      "id": "6349e29a-6f7c-4aa6-8ae9-71db0c930eda",
+      "name": "Send a message2",
+      "webhookId": "3eec530b-4754-4f8f-9e84-a7871c8f97eb",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5Ded5Fw0KuqZ3NIL",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "93899a8b-71c0-4f2d-92e8-d22f567ed661",
+              "leftValue": "={{ $json.Status.toLowerCase() }}",
+              "rightValue": "to do",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "889ed0ef-e36a-48fe-ba21-b2944eb206fd",
+              "leftValue": "={{ $json.Status.toLowerCase() }}",
+              "rightValue": "in progress",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "11dccce0-43d9-4856-8bda-b8eda860666b",
+              "leftValue": "={{ $json.Status.toLowerCase() }}",
+              "rightValue": "done",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        576
+      ],
+      "id": "d01a75fa-2c46-41c1-83af-3fe236618742",
+      "name": "If3"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "=hi, {{ $json['Employee Name'] }}, invalid data",
+        "emailType": "text",
+        "message": "=it seems you have typed invalid data, in the status columns, you have written  \" {{ $json.Status }} \", which is invalid kindly correct it.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        896,
+        768
+      ],
+      "id": "288e5a8c-e203-41c2-b674-a521235a34c1",
+      "name": "Send a message3",
+      "webhookId": "aa2a8c8a-428d-4d67-8310-06d9316a1d02",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5Ded5Fw0KuqZ3NIL",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "['Task ID']",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        896,
+        576
+      ],
+      "id": "27bc5b2e-a152-4bca-9ef5-0d2a3ef8f4b5",
+      "name": "Remove Duplicates"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "fieldsToMatchString": "id",
+        "joinMode": "keepNonMatches",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1120,
+        408
+      ],
+      "id": "ef94da73-6a9c-43c3-bfe4-b0fd6986ebcd",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "Task ID duplicatin",
+        "emailType": "text",
+        "message": "=Hi, {{ $json['Employee Name'] }}, there seems to be a duplication of your task id {{ $json['Task ID'] }}, kindly consult the respective person.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1344,
+        408
+      ],
+      "id": "6e39a657-c965-43d7-a7fe-fef181afc55c",
+      "name": "Send a message4",
+      "webhookId": "cdbf4cba-35a8-4971-a002-4353a79ae457",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "5Ded5Fw0KuqZ3NIL",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "clear",
+        "documentId": {
+          "__rl": true,
+          "value": "1Zv07q_CmAWjZwcvWqeDOvAek4Ye9FlWGPyPH2zKzsFQ",
+          "mode": "list",
+          "cachedResultName": "workflow",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Zv07q_CmAWjZwcvWqeDOvAek4Ye9FlWGPyPH2zKzsFQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "checker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Zv07q_CmAWjZwcvWqeDOvAek4Ye9FlWGPyPH2zKzsFQ/edit#gid=0"
+        },
+        "keepFirstRow": true
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1120,
+        624
+      ],
+      "id": "2cfac855-73f3-49f8-94f8-8a4f26ad5de1",
+      "name": "Clear sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SX4qKhksS03qOau9",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Zv07q_CmAWjZwcvWqeDOvAek4Ye9FlWGPyPH2zKzsFQ",
+          "mode": "list",
+          "cachedResultName": "workflow",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Zv07q_CmAWjZwcvWqeDOvAek4Ye9FlWGPyPH2zKzsFQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "checker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Zv07q_CmAWjZwcvWqeDOvAek4Ye9FlWGPyPH2zKzsFQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Task ID": "={{ $json['Task ID'] }}",
+            "Employee Name": "={{ $json['Employee Name'] }}",
+            "Task Description": "={{ $json['Task Description'] }}",
+            "Deadline": "={{ $json.Deadline }}",
+            "Status": "={{ $json.Status }}",
+            "Priority": "={{ $json.Priority }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Sr. No.",
+              "displayName": "Sr. No.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Task ID",
+              "displayName": "Task ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Employee Name",
+              "displayName": "Employee Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Task Description",
+              "displayName": "Task Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Deadline",
+              "displayName": "Deadline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1344,
+        624
+      ],
+      "id": "339ec4f2-6866-40f3-b791-d34a6c973a87",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SX4qKhksS03qOau9",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Search records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search records": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Date & Time",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Date & Time": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If3": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "Clear sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Send a message4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clear sheet": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1308b1c7-b79b-4605-a252-4883b9910bf8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4b84eba4e51f25b5e19e312b68454fc69c82ae09f2c3683de44e3180106e8f77"
+  },
+  "id": "qgh1QyBHtQ1T7YPD",
+  "tags": []
+}
